@@ -97,9 +97,10 @@ def _validate_merge(config: ConfigType) -> ConfigType:
         raise cv.Invalid(
             "merge_into must name a loopback with a microphone", path=[CONF_MERGE_INTO]
         )
-    if other[CONF_SAMPLE_RATE] != config[CONF_SAMPLE_RATE]:
+    mic_rate = other[CONF_MICROPHONE][CONF_SAMPLE_RATE]
+    if config[CONF_SAMPLE_RATE] % mic_rate:
         raise cv.Invalid(
-            "A merged loopback needs the same sample_rate as the one it merges into",
+            f"The sample_rate of a merged loopback must be a multiple of the microphone rate {mic_rate}",
             path=[CONF_SAMPLE_RATE],
         )
     return config

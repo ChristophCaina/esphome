@@ -44,6 +44,8 @@ class LoopbackSpeaker : public Component, public speaker::Speaker {
   void add_merged(LoopbackSpeaker *other) {
     other->merged_into_ = true;
     other->mic_ = this->mic_;
+    // Each output can play at its own rate. Both are reduced to the microphone rate before they are added.
+    other->decimation_ = other->rate_ / this->mic_->get_audio_stream_info().get_sample_rate();
     this->merged_.push_back(other);
   }
   /// Publishes every `factor`-th frame of the averaged playback, for a microphone with a lower rate.

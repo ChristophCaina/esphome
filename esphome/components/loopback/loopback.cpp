@@ -208,12 +208,15 @@ void LoopbackSpeaker::microphone_task(void *arg) {
     if (available > 10 * BLOCK_US)
       start += (available / BLOCK_US - 1) * BLOCK_US;
     self->render_(mono, count, start);
+    const int frames = self->decimate_(mono, count);
     for (auto *merged : self->merged_) {
-      merged->render_(other, count, start);
-      for (int i = 0; i < count; ++i)
+      const int merged_count = merged->rate_ / 100;
+      merged->render_(other, merged_count, start);
+      const int merged_frames = std::min(frames, merged->decimate_(other, merged_count));
+      for (int i = 0; i < merged_frames; ++i)
         mono[i] = static_cast<int16_t>(std::clamp<int32_t>(int32_t(mono[i]) + other[i], INT16_MIN, INT16_MAX));
     }
-    self->mic_->publish(mono, self->decimate_(mono, count), start);
+    self->mic_->publish(mono, frames, start);
     start += BLOCK_US;
   }
 }

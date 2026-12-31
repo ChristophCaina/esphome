@@ -37,3 +37,9 @@ speaker:
     output_speaker: loopback_i2s_speaker_id
     sample_rate: 48000
     merge_into: loopback_decimated_speaker_id
+  # A merged output may play at another rate, a multiple of the microphone rate.
+  - platform: loopback
+    id: loopback_merged_32k_speaker_id
+    output_speaker: loopback_resampler_speaker_id
+    sample_rate: 32000
+    merge_into: loopback_decimated_speaker_id

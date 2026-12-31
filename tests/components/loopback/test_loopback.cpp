@@ -144,6 +144,16 @@ TEST_F(LoopbackTest, MergedSpeakerRendersForTheOtherMicrophone) {
   EXPECT_EQ(samples[0], 5);
 }
 
+TEST_F(LoopbackTest, MergedSpeakerAtHigherRateDecimatesToTheMicrophoneRate) {
+  Output other_output;
+  TestSpeaker merged{&other_output, nullptr, 48000};
+  this->speaker_.add_merged(&merged);
+  int16_t samples[6] = {3, 6, 9, -3, -6, -9};
+  ASSERT_EQ(merged.decimate(samples, 6), 2);
+  EXPECT_EQ(samples[0], 6);
+  EXPECT_EQ(samples[1], -6);
+}
+
 TEST_F(LoopbackTest, MergedSpeakerRendersSilenceBeforeSetup) {
   Output other_output;
   TestSpeaker merged{&other_output, nullptr, 16000};
